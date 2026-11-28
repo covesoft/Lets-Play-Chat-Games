@@ -14,7 +14,7 @@ from lets_play.new_rules.phrase_bank import PhraseBankError, load_guild_phrases,
 from lets_play.new_rules.profanity import ProfanityList
 from lets_play.new_rules.text_rules import evaluate_text_rule
 from lets_play.storage import bootstrap
-from lets_play.storage.game_store import open_game_store
+from lets_play.storage.game_store import TransactionAborted, open_game_store
 from lets_play.storage.guild_phrases import GuildPhraseBank
 
 STARTER_TEXT = "gimme\nfor real\nnice hat\nnever mind\nhave a good\n"
@@ -213,3 +213,21 @@ async def test_gif_phrase_is_dealt_persisted_and_scored(tmp_path, monkeypatch):
         await posts_for_phrase(runtime, route, GIF)
         next_state = await next_offer(runtime, route)
         assert dict(phrase_option(next_state).parameters)["phrase"] == "blue moon"
+
+
+@pytest.mark.asyncio
+async def test_guild_phrase_add_uses_suitability_not_profanity(tmp_path):
+    db = tmp_path / "game.sqlite3"
+    profanity = ProfanityList("badword")
+    suitability = ProfanityList("turnip")
+    async with open_game_store(db, profanity=profanity, suitability=suitability) as store:
+        with pytest.raises(PhraseBankError):
+            async with store.transaction() as unit:
+                bank = GuildPhraseBank(unit)
+                await bank.add(101, "a turnip")
+        async with store.transaction() as unit:
+            bank = GuildPhraseBank(unit)
+            updated = await bank.add(101, "badword phrase")
+            assert len(updated) == 1
+            assert updated[0].text == "badword phrase"
+

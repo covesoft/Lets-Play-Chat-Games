@@ -152,6 +152,7 @@ async def open_game_store(
     max_pending: int = 128,
     busy_timeout_ms: int = 1000,
     profanity: ProfanityList | None = None,
+    suitability: ProfanityList | None = None,
     guild_phrase_defaults: tuple[PhraseChoice, ...] = (),
 ) -> AsyncIterator[GameStore]:
     if type(max_pending) is not int or not 1 <= max_pending <= 10_000:
@@ -170,7 +171,7 @@ async def open_game_store(
         row = await _row(conn, "PRAGMA journal_mode")
         if row[0] != "wal":
             raise sqlite3.DatabaseError("Gameplay requires a local WAL database.")
-        store = GameStore(conn, max_pending, profanity, guild_phrase_defaults)
+        store = GameStore(conn, max_pending, profanity, suitability, guild_phrase_defaults)
         try:
             yield store
         finally:
@@ -183,10 +184,16 @@ class GameStore:
     """One connection/lock per service instance, bounded waiting, no object cache."""
 
     def __init__(
-        self, conn: aiosqlite.Connection, max_pending: int, profanity=None, guild_phrase_defaults=()
+        self,
+        conn: aiosqlite.Connection,
+        max_pending: int,
+        profanity=None,
+        suitability=None,
+        guild_phrase_defaults=(),
     ):
         self._guild_phrase_defaults = guild_phrase_defaults
         self._profanity = profanity
+        self._suitability = suitability
         self._conn = conn
         self._lock = asyncio.Lock()
         self._max_pending = max_pending
@@ -222,7 +229,11 @@ class GameStore:
                 if self._closed or self._failed:
                     raise RuntimeError("The game store is closed or unusable.")
                 unit = GameUnitOfWork(
-                    self._conn, write, self._profanity, self._guild_phrase_defaults
+                    self._conn,
+                    write,
+                    self._profanity,
+                    self._suitability,
+                    self._guild_phrase_defaults,
                 )
                 self._owner_task = asyncio.current_task()
                 try:
@@ -255,10 +266,16 @@ class GameStore:
 
 class GameUnitOfWork:
     def __init__(
-        self, conn: aiosqlite.Connection, write: bool, profanity=None, guild_phrase_defaults=()
+        self,
+        conn: aiosqlite.Connection,
+        write: bool,
+        profanity=None,
+        suitability=None,
+        guild_phrase_defaults=(),
     ):
         self.guild_phrase_defaults = guild_phrase_defaults
         self.profanity = profanity
+        self.suitability = suitability
         self._conn = conn
         self._write = write
         self._active = True

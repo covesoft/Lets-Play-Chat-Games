@@ -46,7 +46,7 @@ class GuildPhraseBank:
     async def add(self, guild_id, phrase_text: str):
         current = await self.seed(guild_id) or ()
         texts = [p.text for p in current] + [phrase_text]
-        new_bank = parse_phrase_bank("\n".join(texts), suitability=self.unit.profanity)
+        new_bank = parse_phrase_bank("\n".join(texts), suitability=self.unit.suitability)
         await self.replace(guild_id, new_bank)
         return new_bank
 

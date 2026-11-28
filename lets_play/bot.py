@@ -61,6 +61,13 @@ class LetsPlayBot(commands.Bot):
         profanity = await asyncio.to_thread(load_profanity_list, self.settings.profanity_list_path)
         if self.settings.profanity_list_path is not None and profanity is None:
             logger.warning("Mind Your Language unavailable. Check CHATGAMES_PROFANITY_LIST_PATH.")
+        suitability = await asyncio.to_thread(
+            load_profanity_list, self.settings.phrase_suitability_list_path
+        )
+        if self.settings.phrase_suitability_list_path is not None and suitability is None:
+            logger.warning(
+                "Don't Forget suitability list unavailable. Check CHATGAMES_PHRASE_SUITABILITY_LIST_PATH."
+            )
         try:
             defaults = await asyncio.to_thread(
                 load_guild_phrases,
@@ -74,6 +81,7 @@ class LetsPlayBot(commands.Bot):
             open_game_store(
                 self.settings.database_path,
                 profanity=profanity,
+                suitability=suitability,
                 guild_phrase_defaults=defaults or (),
             )
         )
