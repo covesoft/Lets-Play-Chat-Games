@@ -89,23 +89,26 @@ class GoToPageModal(discord.ui.Modal):
 
 
 class WordlistConfigView(discord.ui.LayoutView):
-    def __init__(self, bot, guild_id: int, phrases, presentation=None):
+    def __init__(self, bot, guild_id: int, phrases, presentation=None, parent_view=None):
         super().__init__(timeout=300)
         self.bot = bot
         self.guild_id = guild_id
         self.phrases = phrases or ()
         self.page = 1
-        self.per_page = 8
+        self.per_page = 6
+        self.parent_view = parent_view
         self.copy = presentation or getattr(bot, "presentation", None) or default_presentation()
         settings = getattr(bot, "settings", None) if bot else None
         add_emoji_str = getattr(settings, "add_emoji", None) if settings else None
         cancel_emoji_str = getattr(settings, "cancel_emoji", None) if settings else None
         bin_emoji_str = getattr(settings, "bin_emoji", None) if settings else None
         info_emoji_str = getattr(settings, "info_emoji", None) if settings else None
+        back_emoji_str = getattr(settings, "back_emoji", None) if settings else None
         self.add_emoji = self._parse_emoji(add_emoji_str)
         self.cancel_emoji = self._parse_emoji(cancel_emoji_str)
         self.bin_emoji = self._parse_emoji(bin_emoji_str)
         self.info_emoji = self._parse_emoji(info_emoji_str)
+        self.back_emoji = self._parse_emoji(back_emoji_str)
         self.build_layout()
 
     def _parse_emoji(self, val):
@@ -221,6 +224,17 @@ class WordlistConfigView(discord.ui.LayoutView):
             row.add_item(add_btn)
             row.add_item(reset_btn)
             container.add_item(row)
+            container.add_item(discord.ui.Separator())
+            back_btn = discord.ui.Button(
+                label="Back",
+                emoji=self.back_emoji,
+                style=discord.ButtonStyle.secondary,
+                custom_id="wordlist:back",
+            )
+            back_btn.callback = self.back_callback
+            back_row = discord.ui.ActionRow()
+            back_row.add_item(back_btn)
+            container.add_item(back_row)
         else:
             add_btn = discord.ui.Button(
                 label=self.copy.text("buttons.wordlist_add"),
@@ -236,6 +250,16 @@ class WordlistConfigView(discord.ui.LayoutView):
                 )
             )
             container.add_item(discord.ui.Separator())
+            back_btn = discord.ui.Button(
+                label="Back",
+                emoji=self.back_emoji,
+                style=discord.ButtonStyle.secondary,
+                custom_id="wordlist:back",
+            )
+            back_btn.callback = self.back_callback
+            back_row = discord.ui.ActionRow()
+            back_row.add_item(back_btn)
+            container.add_item(back_row)
 
         self.add_item(container)
 
@@ -319,6 +343,21 @@ class WordlistConfigView(discord.ui.LayoutView):
             parent_view_rebuild_function=self.build_layout,
         )
         await interaction.response.edit_message(view=view)
+
+    async def back_callback(self, interaction: discord.Interaction):
+        view = self.parent_view
+        if view is None:
+            from lets_play.discord_adapter.settings_ui import NewRulesSettingsView
+
+            view = NewRulesSettingsView(self.bot, self.guild_id, presentation=self.copy)
+        view.build_layout()
+        try:
+            if not interaction.response.is_done():
+                await interaction.response.edit_message(view=view)
+            else:
+                await interaction.edit_original_response(view=view)
+        except Exception:
+            pass
 
     async def refresh_phrases(self, interaction: discord.Interaction, new_phrases):
         self.phrases = new_phrases or ()

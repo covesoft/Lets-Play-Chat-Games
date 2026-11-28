@@ -106,7 +106,7 @@ def test_wordlist_config_layout_view_with_six_phrases():
         item for item in container.children if isinstance(item, discord.ui.TextDisplay)
     ]
     assert any("disabled for free games" in td.content for td in text_displays)
-    # 6 phrases with per_page = 8 results in 1 page, so pagination buttons should be hidden (no ActionRow with page buttons)
+    # 6 phrases with per_page = 6 results in 1 page, so pagination buttons should be hidden (no ActionRow with page buttons)
     action_rows = [item for item in container.children if isinstance(item, discord.ui.ActionRow)]
     # Only action row should be the one with Add and Reset buttons (or no pagination nav row)
     nav_buttons_present = any(

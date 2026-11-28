@@ -854,11 +854,9 @@ class DiscordGame:
             return await interaction.response.send_message(
                 "This command can only be used in a server.", ephemeral=True
             )
-        async with self.runtime.store.transaction() as unit:
-            phrases = await GuildPhraseBank(unit).seed(interaction.guild_id)
-        from lets_play.discord_adapter.wordlist_ui import WordlistConfigView
+        from lets_play.discord_adapter.settings_ui import SettingsView
 
-        view = WordlistConfigView(self.bot, interaction.guild_id, phrases)
+        view = SettingsView(self.bot, interaction.guild_id)
         await interaction.response.send_message(view=view, ephemeral=True)
 
     async def support_server(self, interaction: discord.Interaction):
