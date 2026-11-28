@@ -233,7 +233,7 @@ wheels = [
 
 [[package]]
 name = "discord-beacon"
-version = "4.7.1"
+version = "4.7.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "discord-py" },
@@ -241,9 +241,9 @@ dependencies = [
     { name = "pillow" },
     { name = "psutil" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/db/25/41cee6513ccf5de96af1f90bf60034051c701c6138983e69c311b52db143/discord_beacon-4.7.1.tar.gz", hash = "sha256:91b85e2531e134ada029511c03d5b4bfd097201e5b64358203393c8d1392fee5", size = 192113, upload-time = "2026-11-28T09:17:56.587Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/76/d7/117846464070d05502bf760524d21f6e576efb2651bac9ae46b8b160c38b/discord_beacon-4.7.2.tar.gz", hash = "sha256:b3cab564804c81046fb0a32b121c7b7f34c0afba4250b2cb08bbb5ea3d3a8230", size = 192115, upload-time = "2026-11-28T15:07:29.534Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/10/df/7491c68c8fd531a6403e073b89e1ed029aaa447a614d4d11d3f066ec4b6d/discord_beacon-4.7.1-py3-none-any.whl", hash = "sha256:2742c097214ac6fe802a3f991eaaf3f02bd42a3c8e439962e0030c94a38ec1ce", size = 191338, upload-time = "2026-11-28T09:17:55.208Z" },
+    { url = "https://files.pythonhosted.org/packages/00/dd/e778ee13d78b5b0daa5dea39374024f7f027adf39e739ec4c6c393acb4b8/discord_beacon-4.7.2-py3-none-any.whl", hash = "sha256:e71afbd400737b44f3daf6a620e59ceedb308751daa3cb3c8d3c130c2f791070", size = 191333, upload-time = "2026-11-28T15:07:28.163Z" },
 ]
 
 [[package]]
@@ -355,7 +355,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aiosqlite", specifier = "==0.22.1" },
-    { name = "discord-beacon", specifier = "==4.7.1" },
+    { name = "discord-beacon", specifier = "==4.7.2" },
     { name = "discord-py", specifier = "==2.7.1" },
     { name = "emoji", specifier = "==2.16.0" },
     { name = "markdown-it-py", specifier = "==4.2.0" },

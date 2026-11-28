@@ -25,7 +25,7 @@ colorama==0.4.6 ; os_name == 'nt' or sys_platform == 'win32'
     #   pytest
 decorator==5.3.2
     # via ratelim
-discord-beacon==4.7.1
+discord-beacon==4.7.2
     # via lets-play-chat-games
 discord-py==2.7.1
     # via
