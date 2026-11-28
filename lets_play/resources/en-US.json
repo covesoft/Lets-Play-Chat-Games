@@ -374,7 +374,12 @@
     "wordlist.reset_body": "Are you sure you want to delete all custom phrases and reset the wordlist to system defaults?",
     "wordlist.error_add": "Cannot add phrase: {e}",
     "wordlist.error_generic": "An error occurred: {e}",
-    "wordlist.limit_notice": "Phrases after this will be disabled for free games. Upgrade this server to Premium to use all fifteen phrases."
+    "wordlist.limit_notice": "Phrases after this will be disabled for free games. Upgrade this server to Premium to use all fifteen phrases.",
+    "wordlist.goto_modal_title": "Go to Page",
+    "wordlist.goto_input_label": "Enter Page Number (between 1 and {total_pages})",
+    "wordlist.error_page_range": "Please enter a number between 1 and {total_pages}.",
+    "wordlist.error_invalid_number": "Invalid number entered.",
+    "wordlist.page_button": "Page {page} of {total_pages}"
   },
   "colors": {
     "mode_ended": "#32CD32",

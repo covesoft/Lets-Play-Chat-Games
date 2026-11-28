@@ -48,12 +48,13 @@ class GoToPageModal(discord.ui.Modal):
     def __init__(
         self, parent_view: WordlistConfigView, total_pages: int, initial_value: str | None = None
     ):
-        super().__init__(title="Go to Page")
+        copy = parent_view.copy
+        super().__init__(title=copy.text("wordlist.goto_modal_title"))
         self.parent_view = parent_view
         self.total_pages = total_pages
 
         self.page_input = discord.ui.TextInput(
-            label=f"Enter Page Number (between 1 and {total_pages})",
+            label=copy.text("wordlist.goto_input_label", total_pages=total_pages),
             default=initial_value or str(self.parent_view.page),
             min_length=1,
             max_length=len(str(total_pages)),
@@ -72,13 +73,15 @@ class GoToPageModal(discord.ui.Modal):
                 else:
                     await interaction.edit_original_response(view=self.parent_view)
             else:
-                msg = f"Please enter a number between 1 and {self.total_pages}."
+                msg = self.parent_view.copy.text(
+                    "wordlist.error_page_range", total_pages=self.total_pages
+                )
                 if not interaction.response.is_done():
                     await interaction.response.send_message(msg, ephemeral=True)
                 else:
                     await interaction.followup.send(msg, ephemeral=True)
         except ValueError:
-            msg = "Invalid number entered."
+            msg = self.parent_view.copy.text("wordlist.error_invalid_number")
             if not interaction.response.is_done():
                 await interaction.response.send_message(msg, ephemeral=True)
             else:
@@ -178,7 +181,9 @@ class WordlistConfigView(discord.ui.LayoutView):
                 )
                 left_btn.callback = self.prev_page
                 go_btn = discord.ui.Button(
-                    label=f"Page {self.page} of {total_pages}",
+                    label=self.copy.text(
+                        "wordlist.page_button", page=self.page, total_pages=total_pages
+                    ),
                     style=discord.ButtonStyle.secondary,
                     disabled=(total_pages <= 1),
                 )

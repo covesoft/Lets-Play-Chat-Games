@@ -96,6 +96,11 @@ TEMPLATE_FIELDS = {
     "wordlist.error_add": frozenset({"e"}),
     "wordlist.error_generic": frozenset({"e"}),
     "wordlist.slots_count": frozenset({"count"}),
+    "wordlist.goto_modal_title": frozenset(),
+    "wordlist.goto_input_label": frozenset({"total_pages"}),
+    "wordlist.error_page_range": frozenset({"total_pages"}),
+    "wordlist.error_invalid_number": frozenset(),
+    "wordlist.page_button": frozenset({"page", "total_pages"}),
 }
 
 
@@ -171,6 +176,8 @@ def _validate_strings(strings):
                             "name",
                             "e",
                             "count",
+                            "total_pages",
+                            "page",
                         }
                         else 1
                     )
