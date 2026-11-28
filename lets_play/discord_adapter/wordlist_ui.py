@@ -311,7 +311,7 @@ class WordlistConfigView(discord.ui.LayoutView):
             body_text=self.copy.text("wordlist.reset_body"),
             on_confirmation_callback=confirm_reset,
             parent_view=self,
-            parent_view_refresh_function=self.build_layout,
+            parent_view_rebuild_function=self.build_layout,
         )
         await interaction.response.edit_message(view=view)
 
