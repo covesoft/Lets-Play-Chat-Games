@@ -44,12 +44,55 @@ class AddPhraseModal(discord.ui.Modal):
                 await interaction.followup.send(msg, ephemeral=True)
 
 
+class GoToPageModal(discord.ui.Modal):
+    def __init__(
+        self, parent_view: WordlistConfigView, total_pages: int, initial_value: str | None = None
+    ):
+        super().__init__(title="Go to Page")
+        self.parent_view = parent_view
+        self.total_pages = total_pages
+
+        self.page_input = discord.ui.TextInput(
+            label=f"Enter Page Number (between 1 and {total_pages})",
+            default=initial_value or str(self.parent_view.page),
+            min_length=1,
+            max_length=len(str(total_pages)),
+            required=True,
+        )
+        self.add_item(self.page_input)
+
+    async def on_submit(self, interaction: discord.Interaction):
+        try:
+            page_num = int(self.page_input.value)
+            if 1 <= page_num <= self.total_pages:
+                self.parent_view.page = page_num
+                self.parent_view.build_layout()
+                if not interaction.response.is_done():
+                    await interaction.response.edit_message(view=self.parent_view)
+                else:
+                    await interaction.edit_original_response(view=self.parent_view)
+            else:
+                msg = f"Please enter a number between 1 and {self.total_pages}."
+                if not interaction.response.is_done():
+                    await interaction.response.send_message(msg, ephemeral=True)
+                else:
+                    await interaction.followup.send(msg, ephemeral=True)
+        except ValueError:
+            msg = "Invalid number entered."
+            if not interaction.response.is_done():
+                await interaction.response.send_message(msg, ephemeral=True)
+            else:
+                await interaction.followup.send(msg, ephemeral=True)
+
+
 class WordlistConfigView(discord.ui.LayoutView):
     def __init__(self, bot, guild_id: int, phrases, presentation=None):
         super().__init__(timeout=300)
         self.bot = bot
         self.guild_id = guild_id
         self.phrases = phrases or ()
+        self.page = 1
+        self.per_page = 8
         self.copy = presentation or getattr(bot, "presentation", None) or default_presentation()
         settings = getattr(bot, "settings", None) if bot else None
         add_emoji_str = getattr(settings, "add_emoji", None) if settings else None
@@ -95,7 +138,17 @@ class WordlistConfigView(discord.ui.LayoutView):
         container.add_item(discord.ui.Separator())
 
         if self.phrases:
-            for idx, p in enumerate(self.phrases):
+            total_pages = (len(self.phrases) + self.per_page - 1) // self.per_page or 1
+            if self.page > total_pages:
+                self.page = total_pages
+            if self.page < 1:
+                self.page = 1
+
+            start = (self.page - 1) * self.per_page
+            end = start + self.per_page
+            current_phrases = self.phrases[start:end]
+
+            for idx, p in enumerate(current_phrases):
                 remove_btn = discord.ui.Button(
                     emoji=self.bin_emoji,
                     style=discord.ButtonStyle.secondary,
@@ -107,12 +160,39 @@ class WordlistConfigView(discord.ui.LayoutView):
                     accessory=remove_btn,
                 )
                 container.add_item(section)
-                if idx == 4 and len(self.phrases) > 5:
+                if self.page == 1 and idx == 4 and len(self.phrases) > 5:
                     container.add_item(
                         discord.ui.TextDisplay(
                             f"""-# {self.info_emoji} {self.copy.text("wordlist.limit_notice")}"""
                         )
                     )
+
+            # Pagination controls (only if total_pages > 1)
+            if total_pages > 1:
+                container.add_item(discord.ui.Separator())
+                nav_row = discord.ui.ActionRow()
+                left_btn = discord.ui.Button(
+                    emoji="◀️",
+                    style=discord.ButtonStyle.primary,
+                    disabled=(self.page == 1),
+                )
+                left_btn.callback = self.prev_page
+                go_btn = discord.ui.Button(
+                    label=f"Page {self.page} of {total_pages}",
+                    style=discord.ButtonStyle.secondary,
+                    disabled=(total_pages <= 1),
+                )
+                go_btn.callback = self.goto_callback
+                right_btn = discord.ui.Button(
+                    emoji="▶️",
+                    style=discord.ButtonStyle.primary,
+                    disabled=(self.page == total_pages),
+                )
+                right_btn.callback = self.next_page
+                nav_row.add_item(left_btn)
+                nav_row.add_item(go_btn)
+                nav_row.add_item(right_btn)
+                container.add_item(nav_row)
 
             # Buttons
             container.add_item(discord.ui.Separator())
@@ -154,6 +234,36 @@ class WordlistConfigView(discord.ui.LayoutView):
 
         self.add_item(container)
 
+    async def prev_page(self, interaction: discord.Interaction):
+        if self.page > 1:
+            self.page -= 1
+            self.build_layout()
+            try:
+                if not interaction.response.is_done():
+                    await interaction.response.edit_message(view=self)
+                else:
+                    await interaction.edit_original_response(view=self)
+            except Exception:
+                pass
+
+    async def next_page(self, interaction: discord.Interaction):
+        total_pages = (len(self.phrases) + self.per_page - 1) // self.per_page or 1
+        if self.page < total_pages:
+            self.page += 1
+            self.build_layout()
+            try:
+                if not interaction.response.is_done():
+                    await interaction.response.edit_message(view=self)
+                else:
+                    await interaction.edit_original_response(view=self)
+            except Exception:
+                pass
+
+    async def goto_callback(self, interaction: discord.Interaction):
+        total_pages = (len(self.phrases) + self.per_page - 1) // self.per_page or 1
+        modal = GoToPageModal(self, total_pages)
+        await interaction.response.send_modal(modal)
+
     def make_remove_callback(self, phrase_id: str):
         async def remove_callback(interaction: discord.Interaction):
             try:
@@ -179,6 +289,12 @@ class WordlistConfigView(discord.ui.LayoutView):
                 async with self.bot.game_runtime.store.transaction() as unit:
                     bank = await GuildPhraseBank(unit).reset(self.guild_id)
                 self.phrases = bank or ()
+                total_pages = (len(self.phrases) + self.per_page - 1) // self.per_page or 1
+                if self.page > total_pages:
+                    self.page = total_pages
+                if self.page < 1:
+                    self.page = 1
+                self.build_layout()
             except Exception as e:
                 try:
                     msg = self.copy.text("wordlist.error_generic", e=e)
@@ -201,6 +317,11 @@ class WordlistConfigView(discord.ui.LayoutView):
 
     async def refresh_phrases(self, interaction: discord.Interaction, new_phrases):
         self.phrases = new_phrases or ()
+        total_pages = (len(self.phrases) + self.per_page - 1) // self.per_page or 1
+        if self.page > total_pages:
+            self.page = total_pages
+        if self.page < 1:
+            self.page = 1
         self.build_layout()
         try:
             if not interaction.response.is_done():

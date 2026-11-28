@@ -1,7 +1,7 @@
 import discord
 import pytest
 
-from lets_play.discord_adapter.wordlist_ui import WordlistConfigView
+from lets_play.discord_adapter.wordlist_ui import GoToPageModal, WordlistConfigView
 from lets_play.new_rules.phrase_bank import parse_phrase_bank
 from lets_play.storage.game_store import open_game_store
 from lets_play.storage.guild_phrases import GuildPhraseBank
@@ -106,4 +106,53 @@ def test_wordlist_config_layout_view_with_six_phrases():
         item for item in container.children if isinstance(item, discord.ui.TextDisplay)
     ]
     assert any("disabled for free games" in td.content for td in text_displays)
+    # 6 phrases with per_page = 8 results in 1 page, so pagination buttons should be hidden (no ActionRow with page buttons)
+    action_rows = [item for item in container.children if isinstance(item, discord.ui.ActionRow)]
+    # Only action row should be the one with Add and Reset buttons (or no pagination nav row)
+    nav_buttons_present = any(
+        any(getattr(b, "label", "").startswith("Page ") for b in row.children)
+        for row in action_rows
+    )
+    assert not nav_buttons_present
 
+
+@pytest.mark.asyncio
+async def test_wordlist_pagination_and_modal():
+    phrases_text = "\n".join([f"phrase number {i}" for i in range(1, 10)])
+    phrases = parse_phrase_bank(phrases_text)
+
+    class MockSettings:
+        add_emoji = "➕"
+        cancel_emoji = "❌"
+        bin_emoji = "🗑"
+
+    class MockBot:
+        settings = MockSettings()
+
+    view = WordlistConfigView(MockBot(), 123456789, phrases)
+    assert view.page == 1
+    total_pages = (len(phrases) + view.per_page - 1) // view.per_page
+    assert total_pages == 2
+
+    class MockInteraction:
+        class Response:
+            def is_done(self):
+                return False
+
+            async def edit_message(self, **kwargs):
+                pass
+
+            async def send_message(self, *args, **kwargs):
+                pass
+
+        response = Response()
+
+    await view.next_page(MockInteraction())
+    assert view.page == 2
+
+    await view.prev_page(MockInteraction())
+    assert view.page == 1
+
+    modal = GoToPageModal(view, total_pages, initial_value="2")
+    await modal.on_submit(MockInteraction())
+    assert view.page == 2
