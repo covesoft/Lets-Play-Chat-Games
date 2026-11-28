@@ -107,17 +107,17 @@ class NewRulesSettingsView(discord.ui.LayoutView):
         container.add_item(discord.ui.Separator())
         container.add_item(discord.ui.TextDisplay("## Card Customisation"))
 
-        wordlist_btn = discord.ui.Button(
+        dont_forget_btn = discord.ui.Button(
             label="Open",
             emoji=self.forward_emoji,
             style=discord.ButtonStyle.primary,
-            custom_id="settings:open:wordlist",
+            custom_id="settings:open:dont_forget",
         )
-        wordlist_btn.callback = self.open_wordlist_callback
+        dont_forget_btn.callback = self.open_dont_forget_callback
         container.add_item(
             discord.ui.Section(
                 "### * Don't Forget - Custom Phrases",
-                accessory=wordlist_btn,
+                accessory=dont_forget_btn,
             )
         )
 
@@ -135,15 +135,15 @@ class NewRulesSettingsView(discord.ui.LayoutView):
 
         self.add_item(container)
 
-    async def open_wordlist_callback(self, interaction: discord.Interaction):
+    async def open_dont_forget_callback(self, interaction: discord.Interaction):
         try:
             async with self.bot.game_runtime.store.transaction() as unit:
                 phrases = await GuildPhraseBank(unit).seed(self.guild_id)
         except Exception:
             phrases = ()
-        from lets_play.discord_adapter.wordlist_ui import WordlistConfigView
+        from lets_play.discord_adapter.dont_forget_ui import DontForgetConfigView
 
-        view = WordlistConfigView(
+        view = DontForgetConfigView(
             self.bot, self.guild_id, phrases, presentation=self.copy, parent_view=self
         )
         try:

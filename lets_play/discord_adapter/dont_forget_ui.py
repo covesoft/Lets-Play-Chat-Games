@@ -11,14 +11,14 @@ from lets_play.storage.guild_phrases import GuildPhraseBank
 class AddPhraseModal(discord.ui.Modal):
     def __init__(self, bot, guild_id: int, view_instance, copy=None):
         self.copy = copy or getattr(bot, "presentation", None) or default_presentation()
-        super().__init__(title=self.copy.text("wordlist.modal_title"))
+        super().__init__(title=self.copy.text("dont_forget.modal_title"))
         self.bot = bot
         self.guild_id = guild_id
         self.view_instance = view_instance
 
         self.phrase_input = discord.ui.TextInput(
-            label=self.copy.text("wordlist.input_label"),
-            placeholder=self.copy.text("wordlist.input_placeholder"),
+            label=self.copy.text("dont_forget.input_label"),
+            placeholder=self.copy.text("dont_forget.input_placeholder"),
             max_length=80,
             required=True,
         )
@@ -31,13 +31,13 @@ class AddPhraseModal(discord.ui.Modal):
                 bank = await GuildPhraseBank(unit).add(self.guild_id, text)
             await self.view_instance.refresh_phrases(interaction, bank)
         except PhraseBankError as e:
-            msg = self.copy.text("wordlist.error_add", e=e)
+            msg = self.copy.text("dont_forget.error_add", e=e)
             if not interaction.response.is_done():
                 await interaction.response.send_message(msg, ephemeral=True)
             else:
                 await interaction.followup.send(msg, ephemeral=True)
         except Exception as e:
-            msg = self.copy.text("wordlist.error_generic", e=e)
+            msg = self.copy.text("dont_forget.error_generic", e=e)
             if not interaction.response.is_done():
                 await interaction.response.send_message(msg, ephemeral=True)
             else:
@@ -46,15 +46,15 @@ class AddPhraseModal(discord.ui.Modal):
 
 class GoToPageModal(discord.ui.Modal):
     def __init__(
-        self, parent_view: WordlistConfigView, total_pages: int, initial_value: str | None = None
+        self, parent_view: DontForgetConfigView, total_pages: int, initial_value: str | None = None
     ):
         copy = parent_view.copy
-        super().__init__(title=copy.text("wordlist.goto_modal_title"))
+        super().__init__(title=copy.text("dont_forget.goto_modal_title"))
         self.parent_view = parent_view
         self.total_pages = total_pages
 
         self.page_input = discord.ui.TextInput(
-            label=copy.text("wordlist.goto_input_label", total_pages=total_pages),
+            label=copy.text("dont_forget.goto_input_label", total_pages=total_pages),
             default=initial_value or str(self.parent_view.page),
             min_length=1,
             max_length=len(str(total_pages)),
@@ -74,21 +74,21 @@ class GoToPageModal(discord.ui.Modal):
                     await interaction.edit_original_response(view=self.parent_view)
             else:
                 msg = self.parent_view.copy.text(
-                    "wordlist.error_page_range", total_pages=self.total_pages
+                    "dont_forget.error_page_range", total_pages=self.total_pages
                 )
                 if not interaction.response.is_done():
                     await interaction.response.send_message(msg, ephemeral=True)
                 else:
                     await interaction.followup.send(msg, ephemeral=True)
         except ValueError:
-            msg = self.parent_view.copy.text("wordlist.error_invalid_number")
+            msg = self.parent_view.copy.text("dont_forget.error_invalid_number")
             if not interaction.response.is_done():
                 await interaction.response.send_message(msg, ephemeral=True)
             else:
                 await interaction.followup.send(msg, ephemeral=True)
 
 
-class WordlistConfigView(discord.ui.LayoutView):
+class DontForgetConfigView(discord.ui.LayoutView):
     def __init__(self, bot, guild_id: int, phrases, presentation=None, parent_view=None):
         super().__init__(timeout=300)
         self.bot = bot
@@ -128,19 +128,19 @@ class WordlistConfigView(discord.ui.LayoutView):
         container = discord.ui.Container()
         if self.phrases:
             phrases_count_btn = discord.ui.Button(
-                label=self.copy.text("wordlist.slots_count", count=len(self.phrases)),
+                label=self.copy.text("dont_forget.slots_count", count=len(self.phrases)),
                 style=discord.ButtonStyle.secondary,
                 disabled=True,
             )
             container.add_item(
                 discord.ui.Section(
-                    discord.ui.TextDisplay(self.copy.text("wordlist.title")),
+                    discord.ui.TextDisplay(self.copy.text("dont_forget.title")),
                     accessory=phrases_count_btn,
                 )
             )
         else:
-            container.add_item(discord.ui.TextDisplay(self.copy.text("wordlist.title")))
-        container.add_item(discord.ui.TextDisplay(self.copy.text("wordlist.description")))
+            container.add_item(discord.ui.TextDisplay(self.copy.text("dont_forget.title")))
+        container.add_item(discord.ui.TextDisplay(self.copy.text("dont_forget.description")))
         container.add_item(discord.ui.Separator())
 
         if self.phrases:
@@ -158,7 +158,7 @@ class WordlistConfigView(discord.ui.LayoutView):
                 remove_btn = discord.ui.Button(
                     emoji=self.bin_emoji,
                     style=discord.ButtonStyle.secondary,
-                    custom_id=f"wordlist:remove:{p.phrase_id}",
+                    custom_id=f"dont_forget:remove:{p.phrase_id}",
                 )
                 remove_btn.callback = self.make_remove_callback(p.phrase_id)
                 section = discord.ui.Section(
@@ -169,7 +169,7 @@ class WordlistConfigView(discord.ui.LayoutView):
                 if self.page == 1 and idx == 4 and len(self.phrases) > 5:
                     container.add_item(
                         discord.ui.TextDisplay(
-                            f"""-# {self.info_emoji} {self.copy.text("wordlist.limit_notice")}"""
+                            f"""-# {self.info_emoji} {self.copy.text("dont_forget.limit_notice")}"""
                         )
                     )
 
@@ -185,7 +185,7 @@ class WordlistConfigView(discord.ui.LayoutView):
                 left_btn.callback = self.prev_page
                 go_btn = discord.ui.Button(
                     label=self.copy.text(
-                        "wordlist.page_button", page=self.page, total_pages=total_pages
+                        "dont_forget.page_button", page=self.page, total_pages=total_pages
                     ),
                     style=discord.ButtonStyle.secondary,
                     disabled=(total_pages <= 1),
@@ -205,18 +205,18 @@ class WordlistConfigView(discord.ui.LayoutView):
             # Buttons
             container.add_item(discord.ui.Separator())
             add_btn = discord.ui.Button(
-                label=self.copy.text("buttons.wordlist_add"),
+                label=self.copy.text("buttons.dont_forget_add"),
                 emoji=self.add_emoji,
                 style=discord.ButtonStyle.primary,
-                custom_id="wordlist:add",
+                custom_id="dont_forget:add",
                 disabled=len(self.phrases) >= 15,
             )
             add_btn.callback = self.add_callback
             reset_btn = discord.ui.Button(
-                label=self.copy.text("buttons.wordlist_reset"),
+                label=self.copy.text("buttons.dont_forget_reset"),
                 emoji=self.bin_emoji,
                 style=discord.ButtonStyle.danger,
-                custom_id="wordlist:reset",
+                custom_id="dont_forget:reset",
             )
             reset_btn.callback = self.reset_callback
 
@@ -229,7 +229,7 @@ class WordlistConfigView(discord.ui.LayoutView):
                 label="Back",
                 emoji=self.back_emoji,
                 style=discord.ButtonStyle.secondary,
-                custom_id="wordlist:back",
+                custom_id="dont_forget:back",
             )
             back_btn.callback = self.back_callback
             back_row = discord.ui.ActionRow()
@@ -237,15 +237,15 @@ class WordlistConfigView(discord.ui.LayoutView):
             container.add_item(back_row)
         else:
             add_btn = discord.ui.Button(
-                label=self.copy.text("buttons.wordlist_add"),
+                label=self.copy.text("buttons.dont_forget_add"),
                 emoji=self.add_emoji,
                 style=discord.ButtonStyle.primary,
-                custom_id="wordlist:add",
+                custom_id="dont_forget:add",
             )
             add_btn.callback = self.add_callback
             container.add_item(
                 discord.ui.Section(
-                    discord.ui.TextDisplay(self.copy.text("wordlist.empty_description")),
+                    discord.ui.TextDisplay(self.copy.text("dont_forget.empty_description")),
                     accessory=add_btn,
                 )
             )
@@ -254,7 +254,7 @@ class WordlistConfigView(discord.ui.LayoutView):
                 label="Back",
                 emoji=self.back_emoji,
                 style=discord.ButtonStyle.secondary,
-                custom_id="wordlist:back",
+                custom_id="dont_forget:back",
             )
             back_btn.callback = self.back_callback
             back_row = discord.ui.ActionRow()
@@ -300,7 +300,7 @@ class WordlistConfigView(discord.ui.LayoutView):
                     bank = await GuildPhraseBank(unit).remove(self.guild_id, phrase_id)
                 await self.refresh_phrases(interaction, bank)
             except Exception as e:
-                msg = self.copy.text("wordlist.error_generic", e=e)
+                msg = self.copy.text("dont_forget.error_generic", e=e)
                 if not interaction.response.is_done():
                     await interaction.response.send_message(msg, ephemeral=True)
                 else:
@@ -326,7 +326,7 @@ class WordlistConfigView(discord.ui.LayoutView):
                 self.build_layout()
             except Exception as e:
                 try:
-                    msg = self.copy.text("wordlist.error_generic", e=e)
+                    msg = self.copy.text("dont_forget.error_generic", e=e)
                     if not i.response.is_done():
                         await i.response.send_message(msg, ephemeral=True)
                     else:
@@ -336,8 +336,8 @@ class WordlistConfigView(discord.ui.LayoutView):
 
         view = DestructiveConfirmationView(
             user=interaction.user,
-            title_text=self.copy.text("wordlist.reset_title"),
-            body_text=self.copy.text("wordlist.reset_body"),
+            title_text=self.copy.text("dont_forget.reset_title"),
+            body_text=self.copy.text("dont_forget.reset_body"),
             on_confirmation_callback=confirm_reset,
             parent_view=self,
             parent_view_rebuild_function=self.build_layout,

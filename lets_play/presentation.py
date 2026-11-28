@@ -93,14 +93,14 @@ TEMPLATE_FIELDS = {
     "results.footer": frozenset({"page"}),
     "offer.description": frozenset({"picker"}),
     "scheduled.description": frozenset({"timestamp"}),
-    "wordlist.error_add": frozenset({"e"}),
-    "wordlist.error_generic": frozenset({"e"}),
-    "wordlist.slots_count": frozenset({"count"}),
-    "wordlist.goto_modal_title": frozenset(),
-    "wordlist.goto_input_label": frozenset({"total_pages"}),
-    "wordlist.error_page_range": frozenset({"total_pages"}),
-    "wordlist.error_invalid_number": frozenset(),
-    "wordlist.page_button": frozenset({"page", "total_pages"}),
+    "dont_forget.error_add": frozenset({"e"}),
+    "dont_forget.error_generic": frozenset({"e"}),
+    "dont_forget.slots_count": frozenset({"count"}),
+    "dont_forget.goto_modal_title": frozenset(),
+    "dont_forget.goto_input_label": frozenset({"total_pages"}),
+    "dont_forget.error_page_range": frozenset({"total_pages"}),
+    "dont_forget.error_invalid_number": frozenset(),
+    "dont_forget.page_button": frozenset({"page", "total_pages"}),
 }
 
 
