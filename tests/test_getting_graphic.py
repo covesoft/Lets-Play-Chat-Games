@@ -260,20 +260,20 @@ async def test_shortened_or_unobserved_bout_preserves_credit_without_awarding_ba
 
 
 @pytest.mark.asyncio
-async def test_schema_17_active_drawing_conclusions_and_earned_badge_survive_upgrade(
+async def test_schema_18_active_drawing_conclusions_and_earned_badge_survive_upgrade(
     tmp_path, monkeypatch
 ):
     db = tmp_path / "game.sqlite3"
     with monkeypatch.context() as patch:
-        patch.setattr(bootstrap, "MIGRATIONS", MIGRATIONS[:17])
-        patch.setattr(bootstrap, "SCHEMA_VERSION", 17)
+        patch.setattr(bootstrap, "MIGRATIONS", MIGRATIONS[:18])
+        patch.setattr(bootstrap, "SCHEMA_VERSION", 18)
         async with service(tmp_path, patch, include_breaking_moment=True) as runtime:
             route, saved = await scheduled(runtime, patch, mode=DRAWING_CONCLUSIONS)
             runtime.clock.at = saved.offer.effective_at
             for source in range(81000, 81003):
                 await gif_post(runtime, route, source, text="🎨")
             await settle(runtime)
-            assert rows(db, "PRAGMA user_version") == [(17,)]
+            assert rows(db, "PRAGMA user_version") == [(18,)]
 
     current = MIGRATIONS[-1]
     with monkeypatch.context() as patch:
@@ -281,7 +281,7 @@ async def test_schema_17_active_drawing_conclusions_and_earned_badge_survive_upg
         patch.setattr(bootstrap, "MIGRATIONS", (*MIGRATIONS[:-1], invalid))
         with pytest.raises(sqlite3.OperationalError, match="missing_table"):
             await bootstrap.initialize_database(db)
-        assert rows(db, "PRAGMA user_version") == [(17,)]
+        assert rows(db, "PRAGMA user_version") == [(18,)]
         assert rows(db, "SELECT kind FROM nr_breaking_moments") == [(DRAWING_CONCLUSIONS,)]
         assert rows(db, "SELECT badge_key FROM nr_badges WHERE actor_id=606") == [("mode_emoji",)]
 

@@ -53,6 +53,7 @@ class OpeningStatus(StrEnum):
     ENDED = "ended"
     CAPACITY = "capacity"
     CHANNEL_BUSY = "channel_busy"
+    CHANNEL_BLOCKED = "channel_blocked"
     UNAVAILABLE = "unavailable"
     UNAUTHORIZED = "unauthorized"
     INVALID = "invalid"
@@ -203,9 +204,12 @@ class OpeningFlow:
         )
         return row is not None and row[0] is not None and row[0] > utc_int(now)
 
-    async def admission_gate(self, guild, channel, *, now, source_id):
+    async def admission_gate(self, guild, channel, *, now, source_id, parent_category_id: int | None = None):
         """Read-only eligibility before probing; repeat inside admission's write unit."""
         self.unit._check()
+        from lets_play.storage.guild_blocked import GuildBlockedStore
+        if await GuildBlockedStore(self.unit).is_blocked(guild, channel, parent_category_id):
+            return OpeningStatus.CHANNEL_BLOCKED
         if await _row(
             self.conn,
             "SELECT 1 FROM nr_admissions WHERE guild_id=? AND create_source_id=?",

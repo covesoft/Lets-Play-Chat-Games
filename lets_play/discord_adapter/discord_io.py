@@ -32,7 +32,6 @@ from lets_play.presentation import PresentationError, default_presentation
 from lets_play.storage.discord_store import DiscordStore
 from lets_play.storage.game_codec import IncompatibleState
 from lets_play.storage.game_store import StoreOverloaded
-from lets_play.storage.guild_phrases import GuildPhraseBank
 from lets_play.storage.opening_flow import OpeningCapabilities, OpeningFlow, OpeningStatus
 from lets_play.storage.recovery_flow import RECOVERY_READ_IN_SECONDS
 from lets_play.storage.round_reports import RoundReports

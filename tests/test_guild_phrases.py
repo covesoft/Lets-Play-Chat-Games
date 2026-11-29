@@ -14,7 +14,7 @@ from lets_play.new_rules.phrase_bank import PhraseBankError, load_guild_phrases,
 from lets_play.new_rules.profanity import ProfanityList
 from lets_play.new_rules.text_rules import evaluate_text_rule
 from lets_play.storage import bootstrap
-from lets_play.storage.game_store import TransactionAborted, open_game_store
+from lets_play.storage.game_store import open_game_store
 from lets_play.storage.guild_phrases import GuildPhraseBank
 
 STARTER_TEXT = "gimme\nfor real\nnice hat\nnever mind\nhave a good\n"

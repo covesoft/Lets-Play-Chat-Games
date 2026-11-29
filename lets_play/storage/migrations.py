@@ -835,4 +835,21 @@ MIGRATIONS += (
         ),
     ),
 )
+MIGRATIONS += (
+    Migration(
+        version=22,
+        name="guild_blocked_channels_and_categories",
+        statements=(
+            """CREATE TABLE nr_guild_blocked_entities (
+                guild_id INTEGER NOT NULL CHECK(guild_id > 0),
+                entity_type TEXT NOT NULL CHECK(entity_type IN ('channel', 'category')),
+                entity_id INTEGER NOT NULL CHECK(entity_id > 0),
+                created_at_utc INTEGER NOT NULL,
+                PRIMARY KEY(guild_id, entity_type, entity_id)
+            ) STRICT""",
+            "CREATE INDEX nr_guild_blocked_lookup ON nr_guild_blocked_entities(guild_id, entity_type)",
+            "CREATE INDEX nr_guild_blocked_entity_lookup ON nr_guild_blocked_entities(guild_id, entity_id)",
+        ),
+    ),
+)
 SCHEMA_VERSION = MIGRATIONS[-1].version

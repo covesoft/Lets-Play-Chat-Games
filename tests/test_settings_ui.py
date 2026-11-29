@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import discord
-import pytest
 
 from lets_play.discord_adapter.dont_forget_ui import DontForgetConfigView
 from lets_play.discord_adapter.settings_ui import NewRulesSettingsView, SettingsView

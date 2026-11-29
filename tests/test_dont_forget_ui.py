@@ -1,7 +1,7 @@
 import discord
 import pytest
 
-from lets_play.discord_adapter.dont_forget_ui import GoToPageModal, DontForgetConfigView
+from lets_play.discord_adapter.dont_forget_ui import DontForgetConfigView, GoToPageModal
 from lets_play.new_rules.phrase_bank import parse_phrase_bank
 from lets_play.storage.game_store import open_game_store
 from lets_play.storage.guild_phrases import GuildPhraseBank
